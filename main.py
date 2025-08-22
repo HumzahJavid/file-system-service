@@ -37,14 +37,11 @@ def create_folder(folder_name: str):
 def read_folder(path: str):
     root_directory = Path(os.environ.get("ROOT_DIRECTORY", "ROOT_DIRECTORY"))
     dir_path = root_directory / path
-    # resolved_path = root_directory/dir_path
-    print("unresolved full path", dir_path)
     safe_check_path(dir_path, root_directory)
     if not dir_path.exists() or not dir_path.is_dir():
         raise HTTPException(status_code=404, detail="Folder not found")
     try:
-        # file_type = dir_path.is_dir() ? "folder": "file"
-        contents = [{"name":item.name, "type": item.is_dir() ,"size":item.stat().st_size} for item in dir_path.iterdir()]
+        contents = [{"name":item.name, "type": "Folder" if item.is_dir() else "File" ,"size":item.stat().st_size} for item in dir_path.iterdir()]
         return {"path": str(dir_path), "contents": contents}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -54,7 +51,6 @@ def rename_folder(original_path: str, new_folder_name: str):
     root_directory = Path(os.environ.get("ROOT_DIRECTORY", "ROOT_DIRECTORY"))
     old_path = (root_directory / original_path).resolve()
     new_path = (root_directory / new_folder_name).resolve()
-    print("LOG: new path will be ", new_path)
     safe_check_path(new_path, root_directory)
     Path.rename(old_path, new_path)
     return new_path

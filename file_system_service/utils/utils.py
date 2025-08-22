@@ -14,13 +14,10 @@ def safe_check_path(path: Path, base_path: Path) -> None:
     try:
         resolved_path = path.resolve(strict=False)
         resolved_base_path = base_path.resolve(strict=False)
-        print(f"resolved path is {resolved_path}")
-        print(f"resolved BASE path is {resolved_base_path}")
-        print("is path relative to base ", resolved_path.is_relative_to(resolved_base_path))
         if not resolved_path.is_relative_to(resolved_base_path):
             raise HTTPException(status_code=HTTPStatus.FORBIDDEN, detail="Invalid path being accessed.")
        
-        if path.is_file() or "." in path.name: # do we want to remove file "."?            
+        if path.is_file() or "." in path.name:          
              raise HTTPException(
                   status_code=HTTPStatus.FORBIDDEN, detail="This route does not accept Files."
                   )      
