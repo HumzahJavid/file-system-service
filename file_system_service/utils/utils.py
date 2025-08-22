@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from http.client import HTTPException
+from fastapi import HTTPException
 from pathlib import Path
 import os
 
@@ -12,17 +12,22 @@ def safe_check_path(path: Path, base_path: Path) -> None:
     :return:
     """
     try:
-        path.resolve(strict=True)
-        if not path.is_relative_to(base_path):
+        resolved_path = path.resolve(strict=False)
+        resolved_base_path = base_path.resolve(strict=False)
+        print(f"resolved path is {resolved_path}")
+        print(f"resolved BASE path is {resolved_base_path}")
+        print("is path relative to base ", resolved_path.is_relative_to(resolved_base_path))
+        if not resolved_path.is_relative_to(resolved_base_path):
             raise HTTPException(status_code=HTTPStatus.FORBIDDEN, detail="Invalid path being accessed.")
-    except FileNotFoundError as err:
-        # pathlibs is_file and is_dir do not work on non existent paths
-        if "." in path.name:
-            safe_check_path(path.parent, base_path)
-        else:
-            raise HTTPException(
-                status_code=HTTPStatus.FORBIDDEN, detail="Invalid path being accessed and file not found."
-            ) from err
+       
+        if path.is_file() or "." in path.name: # do we want to remove file "."?            
+             raise HTTPException(
+                  status_code=HTTPStatus.FORBIDDEN, detail="This route does not accept Files."
+                  )      
+        
+    except Exception as arr:
+        print("Unknown exception encountered of type ", type (arr))
+        raise arr
 
 
 def read_dir(path: Path) -> list[str]:
