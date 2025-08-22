@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import shutil
 from fastapi import APIRouter, FastAPI, HTTPException
-from file_system_service.utils import safe_check_path, read_dir
+from file_system_service.utils import safe_check_path
 import uvicorn
 
 app = FastAPI()
@@ -32,7 +32,6 @@ def create_folder(folder_name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-# TODO
 @ROUTER.get("/folders/read")
 def read_folder(path: str):
     root_directory = Path(os.environ.get("ROOT_DIRECTORY", "ROOT_DIRECTORY"))

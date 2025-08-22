@@ -1,1 +1,1 @@
-from .utils import safe_check_path, read_dir
+from .utils import safe_check_path

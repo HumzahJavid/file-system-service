@@ -25,18 +25,3 @@ def safe_check_path(path: Path, base_path: Path) -> None:
     except Exception as arr:
         print("Unknown exception encountered of type ", type (arr))
         raise arr
-
-
-def read_dir(path: Path) -> list[str]:
-    """
-    Lists the folder contents
-    :param path: The path to the directory to get the contents of
-    :return: A list of paths in the given param path
-    """
-    try:
-        return os.listdir(path)
-    except Exception as err:
-        raise HTTPException(
-            status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
-            detail=f"There was an error returning the files {err}, {type(err)}",
-        ) from err
