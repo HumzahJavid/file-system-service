@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import shutil
 from fastapi import APIRouter, FastAPI, HTTPException
-from file_system_service.utils.utils import safe_check_path, read_dir
+from file_system_service.utils import safe_check_path, read_dir
 import uvicorn
 
 app = FastAPI()
