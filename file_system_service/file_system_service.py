@@ -1,11 +1,13 @@
-
 import os
-from pathlib import Path
 import shutil
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException
+
 from file_system_service.utils import safe_check_path
 
 ROUTER = APIRouter(prefix="/folders", tags=["folders"])
+
 
 @ROUTER.post("/create")
 def create_folder(folder_name: str):
@@ -20,6 +22,7 @@ def create_folder(folder_name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @ROUTER.get("/read")
 def read_folder(path: str):
     root_directory = Path(os.environ.get("ROOT_DIRECTORY", "ROOT_DIRECTORY"))
@@ -28,12 +31,20 @@ def read_folder(path: str):
     if not dir_path.exists() or not dir_path.is_dir():
         raise HTTPException(status_code=404, detail="Folder not found")
     try:
-        contents = [{"name":item.name, "type": "Folder" if item.is_dir() else "File" ,"size":item.stat().st_size} for item in dir_path.iterdir()]
+        contents = [
+            {
+                "name": item.name,
+                "type": "Folder" if item.is_dir() else "File",
+                "size": item.stat().st_size,
+            }
+            for item in dir_path.iterdir()
+        ]
         return {"path": str(dir_path), "contents": contents}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@ROUTER.put("/update") 
+
+@ROUTER.put("/update")
 def rename_folder(original_path: str, new_folder_name: str):
     root_directory = Path(os.environ.get("ROOT_DIRECTORY", "ROOT_DIRECTORY"))
     old_path = (root_directory / original_path).resolve()
@@ -46,7 +57,7 @@ def rename_folder(original_path: str, new_folder_name: str):
 @ROUTER.delete("/delete")
 def delete_folder(path: str, recursive: bool = False):
     root_directory = Path(os.environ.get("ROOT_DIRECTORY", "ROOT_DIRECTORY"))
-    dir_path = root_directory/path
+    dir_path = root_directory / path
     safe_check_path(dir_path, root_directory)
     if not dir_path.exists() or not dir_path.is_dir():
         raise HTTPException(status_code=404, detail="Folder not found")
@@ -56,7 +67,9 @@ def delete_folder(path: str, recursive: bool = False):
         else:
             dir_path.rmdir()
         return {"message": f"Folder deleted: {path}"}
-    except OSError as e:
-        raise HTTPException(status_code=400, detail="Folder not empty — use recursive=true")
+    except OSError:
+        raise HTTPException(
+            status_code=400, detail="Folder not empty — use recursive=true"
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
