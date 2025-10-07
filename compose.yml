@@ -1,0 +1,19 @@
+services:
+  folder-service:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    ports:
+      - 8002:8000
+    # TODO: organise environment and volumes, switch to local .env?
+    environment:
+      - ROOT_DIR= "./ROOT_DIRECTORY_TEST"
+    volumes:
+      # - ${ROOT_DIR}:/ROOT_DIRECTORY
+      - ./ROOT_DIRECTORY:/ROOT_DIRECTORY
+    networks:
+      - file-system-network
+
+networks:
+  file-system-network:
+    driver: bridge
