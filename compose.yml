@@ -1,16 +1,17 @@
 services:
-  folder-service:
+  file-system-service:
     build:
       context: ./
       dockerfile: Dockerfile
     ports:
       - 8002:8000
-    # TODO: organise environment and volumes, switch to local .env?
+    # translate .env ROOT_DIRECTORY to docker variable and mount as volume
     environment:
-      - ROOT_DIR= "./ROOT_DIRECTORY_TEST"
+      # - ROOT_DIRECTORY=/ROOT_DIRECTORY # for relative dir
+      - ROOT_DIRECTORY=${ROOT_DIRECTORY}
     volumes:
-      # - ${ROOT_DIR}:/ROOT_DIRECTORY
-      - ./ROOT_DIRECTORY:/ROOT_DIRECTORY
+      # - ${ROOT_DIRECTORY}:/ROOT_DIRECTORY for relative dir
+      - ${ROOT_DIRECTORY}:${ROOT_DIRECTORY}
     networks:
       - file-system-network
 
