@@ -1,0 +1,23 @@
+services:
+  file-system-service:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    container_name: file-system-service
+    ports:
+      - 8002:8000
+    # translate .env ROOT_DIRECTORY to docker variable and mount as volume
+    environment:
+      # - ROOT_DIRECTORY=/ROOT_DIRECTORY # for relative dir
+      - ROOT_DIRECTORY=${ROOT_DIRECTORY}
+    volumes:
+      # - ${ROOT_DIRECTORY}:/ROOT_DIRECTORY for relative dir
+      - ${ROOT_DIRECTORY}:${ROOT_DIRECTORY}
+    networks:
+      - service-network
+
+# To connect to the other services (in different compose files)
+# docker network create service-network
+networks:
+  service-network:
+    external: true
